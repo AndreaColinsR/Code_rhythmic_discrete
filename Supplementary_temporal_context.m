@@ -36,7 +36,9 @@ idx_current_cycle=[idx_current_cycle(training,:);idx_current_cycle(test,:)];
 filename = 'Output_files\TrainedRNNs\SMA_Control_same\Trained_M1_Hyp_continuousDrake_7.mat';
 info = load_RNN_info(filename);
 % Evaluate 
-[scores,trials_idx,~,~,~,~,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,0);
+do_plot=0;
+rotate=0;
+[scores,trials_idx,~,~,~,~,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,do_plot,rotate);
 
 [idx_dir,idx_pos,~,idx_dist]=find_idx_conds(trials_idx,info.idx_conds_all,idx_current_cycle);
 
@@ -70,7 +72,7 @@ idx_current_cycle=[idx_current_cycle(training,:);idx_current_cycle(test,:)];
 
 filename = 'Output_files\TrainedRNNs\SMA_Control_different\Trained_M1_Hyp_separateDrake_4.mat';
 info = load_RNN_info(filename);
-[scores,trials_idx,~,~,~,~,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,0);
+[scores,trials_idx,~,~,~,~,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,do_plot,rotate);
 
 [idx_dir,idx_pos,~,idx_dist]=find_idx_conds(trials_idx,info.idx_conds_all,idx_current_cycle);
 

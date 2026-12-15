@@ -47,13 +47,13 @@ for i_pos=1:Npos
             this_cond=find(idx_dist==i_cycle & idx_dir==i_dir & idx_pos==i_pos);
 
             % Plot trajectories by number of cycles
-            subplot(2,3,3+column)
+            subplot(2,4,4+column)
             hold on
             plot3(scores(this_cond,1),scores(this_cond,2),scores(this_cond,3),'Color',colour_ndist(i_cycle,:),'LineWidth',5/i_cycle)
             plot3(scores(this_cond(1),1),scores(this_cond(1),2),scores(this_cond(1),3),'o','Color',colour_ndist(i_cycle,:))
             
             % Plot trajectories by direction
-            subplot(2,3,column)
+            subplot(2,4,column)
             hold on
             plot3(scores(this_cond,1),scores(this_cond,2),scores(this_cond,3),'Color',colour_dir(i_dir,:)./sqrt(i_pos),'LineWidth',5/i_cycle)
             plot3(scores(this_cond(1),1),scores(this_cond(1),2),scores(this_cond(1),3),'o','Color',colour_dir(i_dir,:)./sqrt(i_pos))

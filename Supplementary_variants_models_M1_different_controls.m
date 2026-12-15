@@ -264,7 +264,9 @@ exec=[exec(training,:);exec(test,:)];
 idx_current_cycle=[idx_current_cycle(training,:);idx_current_cycle(test,:)];
 
 info = load_RNN_info(filename);
-[scores,trials_idx,R2,~,Output_edited,Output_RNN,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,0);
+do_plot=0;
+rotate=0;
+[scores,trials_idx,R2,~,Output_edited,Output_RNN,explained] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,do_plot,rotate);
 R_final=R2(2);
 
 [idx_dir,idx_pos,~,idx_dist]=find_idx_conds(trials_idx,info.idx_conds_all,idx_current_cycle);

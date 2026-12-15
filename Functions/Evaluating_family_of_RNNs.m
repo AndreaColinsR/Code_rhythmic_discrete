@@ -1,14 +1,25 @@
 function [corr_CC,Angle_rotRNN,MinDist,Dist_prep_onset]=Evaluating_family_of_RNNs(hyp,region_name,my_dir,plot_supp_figs,varargin)
 
-if nargin==6
+if nargin==7
+    rotate=varargin{3};
+    ifamily=varargin{2};
+    figW=varargin{1};
+elseif nargin==6
+    rotate=false;
     ifamily=varargin{2};
     figW=varargin{1};
 elseif nargin==5
+    rotate=false;
     ifamily=1;
     figW=varargin{1};
 else
+    rotate=false;
     figW=figure;
     ifamily=1;
+end
+
+if strcmp(hyp,'different')
+    ifamily=2;
 end
 
 plot_supp = plot_supp_figs.do_plot;
@@ -54,7 +65,7 @@ for i_animal=1:Nanimal
 
     cond_idx_M1=[idx_dir,idx_pos,idx_dist];
 
-    Results = Evaluate_this_animal(animal{i_animal},hyp,figW,ifamily,scores,cond_idx_M1,region_name,plot_supp_figs);
+    Results = Evaluate_this_animal(animal{i_animal},hyp,figW,ifamily,scores,cond_idx_M1,region_name,plot_supp_figs,rotate);
 
     Angle_rot(:,i_animal)=Results.Angle_rot;
     Angle_disc_rhyth(:,i_animal)=Results.Angle_disc_rhyth;
@@ -90,8 +101,12 @@ subplot(4,4,8)
 hold on
 plot_fancy_errorbars(ifamily,corr_CC(:,1),colour_animal(1,:)) % main number
 plot_fancy_errorbars(3,corr_CC(:,2),[0 0 0]) %shuffle test
-[~,pval_shuffle]=ttest2(corr_CC(:,1),corr_CC(:,end-2));
+
+[~,pval_shuffle]=ttest2(corr_CC(:,1),corr_CC(:,2));
+Nbetter_CCA_shuffle = bootstrap(corr_CC(:,1),corr_CC(:,2));
+
 text(0.8,1-ifamily*0.1,num2str(pval_shuffle,'%.2e'),'Units','normalized')
+text(0.8-ifamily*0.1,1-ifamily*0.2,['B test shuffle' num2str(Nbetter_CCA_shuffle,'%.2e')],'Units','normalized')
 %plot_fancy_errorbars(ifamily+0.5,R2(:,2),colour_animal(1,:))
 
 %corr_CC=corr_CC(:,1:end-3);
@@ -128,7 +143,7 @@ if plot_supp
         figure(plot_supp_figs.dPCA_SMA)
     end
 
-    subplot(5,3,12+ifamily)
+    subplot(5,4,16+ifamily)
     hold on
     errorbar(1:4,mean(Percentage_all_prep,'omitnan'),std(Percentage_all_prep,[],'omitnan'),'.-','Color',colour_animal(1,:))
     xticks(1:4)
@@ -148,6 +163,7 @@ if strcmp(region_name,'SMA')
         plot(x(i),3-ifamily,'.','MarkerSize',24,'Color',colour_dist(i,:))
     end
     %errorbar(mean(Init_cond_t,'omitnan'),[0.5 1 2 4 7],std(Init_cond_t,'omitnan'),'.-','horizontal','Color',colour_animal(1,:))
+    
     xlim([0 1])
     %yticks([0.5 1 2 4 7])
     %ylabel('Number of cycles')
@@ -171,9 +187,9 @@ end
 
 
 
-function Results = Evaluate_this_animal(animal,hyp,figW,ifamily,scores_M1,cond_idx_M1,region_name,plot_supp_figs)
-
+function Results = Evaluate_this_animal(animal,hyp,figW,ifamily,scores_M1,cond_idx_M1,region_name,plot_supp_figs,rotate)
 dists=[0.5 1 2 4 7];
+
 Nel=600;
 start=1;
 ndims=4;
@@ -246,8 +262,7 @@ for iNet=1:Nnetworks
     % load information of the trained RNN
     info = load_RNN_info(ff(iNet).name);
     % Evaluate the trained RNN
-    [scores,trials_idx,R2(iNet,:),states,Output_edited,Output_RNN] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,do_plot_output);
-
+    [scores,trials_idx,R2(iNet,:),states,Output_edited,Output_RNN] = Eval_RNN_all_conditions(info.Input,info.Output,info.Test_input,info.Test_Outputs,info.net_params,exec,info.idx_conditions_train,info.idx_conditions_test,do_plot_output,rotate);
    
     % post process only if succesful
     if R2(iNet,2)>=0.8
@@ -328,7 +343,7 @@ for iNet=1:Nnetworks
             Inputs_all=[info.Input,info.Test_input];
             save(['.\..\..\..\Output_files\Scores_' ff(iNet).name],'PC_this_example','idx_dir','idx_pos','idx_dist','idx_Ncycle','trials_idx','Inputs_all')
 
-            if plot_supp
+            if plot_supp && ~isempty(prep_fig) 
                 figure(prep_fig)
                 plot_preparation_all_conditions(prepdata.scores,prepdata.ndir, prepdata.npos,prepdata.ndist,plot_column)
                 title(['VE = ', num2str(round(sum(prepdata.explained(1:3)))),'%'])
@@ -356,7 +371,7 @@ for iNet=1:Nnetworks
         end
 
         
-        if plot_supp && (strcmp(ff(iNet).name, 'Trained_EMG_same_Cousteau_5.mat') || strcmp(ff(iNet).name,'Trained_EMG_different_Cousteau_1.mat'))
+        if plot_supp && ~isempty(plot_supp_figs.LDS) && (strcmp(ff(iNet).name, 'Trained_EMG_same_Cousteau_5.mat') || strcmp(ff(iNet).name,'Trained_EMG_different_Cousteau_1.mat'))
             plot_LDS = 1;
         else
             plot_LDS = 0;
@@ -396,7 +411,7 @@ SuccesfulNets=sum(R2(:,2)>=0.8);
 disp(['Succesfully trained networks = ' num2str(SuccesfulNets) ' of ' num2str(Nnetworks)])
 
 
-if strcmp(region_name,'M1') && plot_supp && strcmp(animal,'Cousteau')
+if strcmp(region_name,'M1') && plot_supp && strcmp(animal,'Cousteau') && ~isempty(plot_supp_figs.LDS)
     %% PLot LDS results
     figure(plot_supp_figs.LDS)
     subplot(2,3,plot_column)

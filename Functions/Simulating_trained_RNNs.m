@@ -1,4 +1,4 @@
-function [scores,trials_idx,R2,FRoutput,all_state,Coutput_reformat] = Simulating_trained_RNNs(Input,NetParams,Cortical_Output,exec)
+function [scores,trials_idx,R2,FRoutput,all_state,Coutput_reformat] = Simulating_trained_RNNs(Input,NetParams,Cortical_Output,exec,rotate,Ncycles)
 % SIMULATING_TRAINED_RNNS Evaluates a recurrent neural network (RNN) across all
 % trials, computing outputs, hidden states, and performance metrics.
 %
@@ -58,6 +58,12 @@ function [scores,trials_idx,R2,FRoutput,all_state,Coutput_reformat] = Simulating
 % Andrea Colins Rodriguez
 % 19/12/2025
 
+% By default assume we're not rotating the input
+if ~exist('rotate', 'var')
+        rotate = false; 
+else 
+    OG_params=NetParams;
+end
 
 Ntimes=size(Input,1);
 Ntrials=size(Input,2);
@@ -81,10 +87,14 @@ for itrials=1:Ntrials
 
     % Format input for this condition
     I_this_trial=squeeze(Input(:,itrials,:));
-    
+    if rotate
+        NetParams=rotate_input_SMA(NetParams,Ncycles(itrials));
+    end
     % Evaluate this condition
     [Output_this_trial,RNN_states_this_trial] = evalRNN(I_this_trial,NetParams);
-   
+   if rotate
+        NetParams=OG_params;
+    end
    mov_end = find(exec(itrials,:)>0,1,'last') + 40;
 
    FRoutput(counter+1:counter+mov_end,:)=Output_this_trial(1:mov_end,:);

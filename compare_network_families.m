@@ -1,4 +1,4 @@
-function compare_network_families(region_name,output_region,hypotheses,figW,plot_supp_figs)
+function compare_network_families(region_name,output_region,hypotheses,figW,plot_supp_figs,varargin)
 % COMPARE_NETWORK_FAMILIES  Simulates and analises the trained RNNs under 
 % each control hypothesis (Same-control RNN family, Different-control RNN family) and plots
 % necessary figures of the paper. This functions requires that the RNNs are
@@ -55,6 +55,15 @@ function compare_network_families(region_name,output_region,hypotheses,figW,plot
 % Andrea Colins Rodriguez
 % 19/12/2025
 
+
+%% check if user wants to rotate input of different-control RNNs
+if numel(varargin)<1
+
+    rotate=false;
+else
+    rotate=varargin{1};
+end
+
 animal = {'Cousteau','Drake'};
 Nanimals=length(animal);
 %% Extract results from Cortical recordings
@@ -84,8 +93,9 @@ for i_hyp=1:Nhyps
 
     cd(folder)
 
-    [corr_CC(((i_hyp-1)*Nnets+1:i_hyp*Nnets),:),Angle_rotRNN(:,i_hyp),MinDist(:,:,i_hyp),Dist_prep_onset(:,i_hyp)] = Evaluating_family_of_RNNs(hypotheses{i_hyp},region_name,my_dir,plot_supp_figs,figW,i_hyp);
-    idx_family(((i_hyp-1)*Nnets+1:i_hyp*Nnets))=i_hyp;
+
+   [corr_CC(((i_hyp-1)*Nnets+1:i_hyp*Nnets),:),Angle_rotRNN(:,i_hyp),MinDist(:,:,i_hyp),Dist_prep_onset(:,i_hyp)] = Evaluating_family_of_RNNs(hypotheses{i_hyp},region_name,my_dir,plot_supp_figs,figW,i_hyp,rotate);
+   idx_family(((i_hyp-1)*Nnets+1:i_hyp*Nnets))=i_hyp;
 
     cd(my_dir)
 end
@@ -97,6 +107,7 @@ end
 
 figure(figW)
 
+
 subplot(4,4,4)
 hold on
 plot(0, mean(results.rEMG),'.-','Color',[0 1 1])
@@ -106,11 +117,24 @@ xticks(0:3)
 ylim([0 1.1])
 xticklabels({'Between animals','Same-control','Different-control'})
 
+[~,pval_CCA_EMG_families_test]=ttest2(corr_CC(1:Nnets,4),corr_CC(Nnets+1:end,4));
+Nbetter_test = bootstrap(corr_CC(1:Nnets,4),corr_CC(Nnets+1:end,4));
+
+% this measures the percentage of times that model of same control RNNs are
+% better than different control RNNs
+
+text(0,0.9,num2str(pval_CCA_EMG_families_test,'%.2e'),'Units','normalized')
+text(0,0.8,['B test ' num2str(Nbetter_test,'%.2e') ],'Units','normalized')
+
+[~,pval_CCA_EMG_families_train]=ttest2(corr_CC(1:Nnets,3),corr_CC(Nnets+1:end,3));
+Nbetter_train = bootstrap(corr_CC(1:Nnets,3),corr_CC(Nnets+1:end,3));
+text(0,0.5,num2str(pval_CCA_EMG_families_train,'%.2e'),'Units','normalized')
+text(0,0.4,[ 'B train ' num2str(Nbetter_train,'%.2e')],'Units','normalized')
 
 subplot(4,4,8)
 hold on
 plot(0, mean(results.r),'.k')
-ylabel('Average corr CC')
+ylabel('CC Internal dynamics')
 xlabel('Family type')
 ylim([0.2 0.8])
 xticks(0:4)
@@ -119,8 +143,11 @@ xticklabels({'Between animals','Same-control','Different-control'})
 xlim([-0.5 5.5])
 box off
 
+%% t-test for internal dynamics
 [~,pval_CCA_families]=ttest2(corr_CC(1:Nnets,1),corr_CC(Nnets+1:end,1));
 text(0,0.9,num2str(pval_CCA_families,'%.2e'),'Units','normalized')
+Nbetter_CCA_internal = bootstrap(corr_CC(1:Nnets,1),corr_CC(Nnets+1:end,1));
+text(0,0.8,['B CCA ' num2str(Nbetter_CCA_internal,'%.2e')],'Units','normalized')
 
 subplot(4,4,16)
 hold on
@@ -132,6 +159,10 @@ xticks(0:2)
 xticklabels({region_name,'Same-control','Different-control'})
 ylim([-0.1 1])
 
+difference_mean_same = abs(mean(mean(results.Dist_all(:,1))-Dist_prep_onset(:,1),'omitnan'));
+difference_mean_different = abs(mean(mean(results.Dist_all(:,1))-Dist_prep_onset(:,2),'omitnan'));
+disp(['Difference in mean distance between trajectories of rhythmic and discrete (' region_name ', same) = ' num2str(difference_mean_same)])
+disp(['Difference in mean distance trajectories of rhythmic and discrete (' region_name ', different) = ' num2str(difference_mean_different)])
 
 %% supplementary figures
 if plot_supp && strcmp(region_name,'M1')

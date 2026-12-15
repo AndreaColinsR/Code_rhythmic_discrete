@@ -66,6 +66,7 @@ output_region='EMG';
 hypotheses={'same','different'};
 figM1=figure;
 %% Analyse neural recordings
+testing_Cortical_Data_as_RNN(region_name,figM1,plot_supp_figs)
 compare_network_families(region_name,output_region,hypotheses,figM1,plot_supp_figs)
 
 
@@ -84,6 +85,40 @@ figSMA=figure;
 
 testing_Cortical_Data_as_RNN(region_name,figSMA,plot_supp_figs)
 compare_network_families(region_name,output_region,hypotheses,figSMA,plot_supp_figs)
+
+
+%%%%% Figure 4 %%%%%%%%
+rotate_different_control=true;
+figure_rotate=figure;
+
+if plot_supp_figs.do_plot == 1
+    % if plotting supplemetary figures, then create all the necessary
+    plot_supp_figs2.do_plot = 1;
+    % figures
+    plot_supp_figs2.Ouputs = {[],[]};
+    plot_supp_figs2.LDS = [];
+    plot_supp_figs2.Prep_SMA = [];
+    plot_supp_figs2.dPCA_SMA = figure;
+end
+
+%% adding angles of rotation plot by hand.
+%% the function that performs the rotation of the input can be found in rotate_input_SMA
+figure(figure_rotate)
+subplot(4,4,1)
+hold on
+ncycle=[0.5 1 2 4 7];
+alpha=(pi/2-(pi/2)./(1+exp(4-2*[0.5 1 2 4 7])))*180/pi;
+woRotation= [90 90 0 0 0];
+plot(ncycle,alpha,'r')
+plot(ncycle,woRotation,'Color',[0.5 0.5 0.5])
+legend('Rotated','Original')
+box off
+hypotheses={'different'};
+testing_Cortical_Data_as_RNN(region_name,figure_rotate,plot_supp_figs2)
+compare_network_families(region_name,output_region,hypotheses,figure_rotate,plot_supp_figs2,rotate_different_control)
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
 
 %% Video:
 animal = 'Cousteau';
@@ -114,21 +149,21 @@ if plot_supp_figs.do_plot == 1
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     %%%%%%%%%%%%%%%%%%%%%%%%% Supp figure 10
-    Supplementary_variants_models_SMA_same_controls
+    %Supplementary_variants_models_SMA_same_controls
 
-    plot_supp_figs3.do_plot = 0; % 1 = Yes, 0 = No.
-    region_name='SMA';
-    output_region='M1';
-    hypotheses={'same_variant_height'};
-    figSMA3=figure;
-    compare_network_families(region_name,output_region,hypotheses,figSMA3,plot_supp_figs3)
-
-    plot_supp_figs4.do_plot = 0; % 1 = Yes, 0 = No.
-    region_name='SMA';
-    output_region='M1';
-    hypotheses={'same_variant_slope'};
-    figSMA4=figure;
-    compare_network_families(region_name,output_region,hypotheses,figSMA4,plot_supp_figs4)
+    % plot_supp_figs3.do_plot = 0; % 1 = Yes, 0 = No.
+    % region_name='SMA';
+    % output_region='M1';
+    % hypotheses={'same_variant_height'};
+    % figSMA3=figure;
+    % compare_network_families(region_name,output_region,hypotheses,figSMA3,plot_supp_figs3)
+    % 
+    % plot_supp_figs4.do_plot = 0; % 1 = Yes, 0 = No.
+    % region_name='SMA';
+    % output_region='M1';
+    % hypotheses={'same_variant_slope'};
+    % figSMA4=figure;
+    % compare_network_families(region_name,output_region,hypotheses,figSMA4,plot_supp_figs4)
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 

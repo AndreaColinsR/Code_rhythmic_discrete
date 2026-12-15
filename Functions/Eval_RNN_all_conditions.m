@@ -1,4 +1,4 @@
-function [scores_all,trials_idx,R2,states,Output_edit,Output_RNN,explained]=Eval_RNN_all_conditions(Input,Output,InputTest,OutputTest,NetParams,exec,idx_trial_train,idx_trial_test,do_plot_output)
+function [scores_all,trials_idx,R2,states,Output_edit,Output_RNN,explained]=Eval_RNN_all_conditions(Input,Output,InputTest,OutputTest,NetParams,exec,idx_trial_train,idx_trial_test,do_plot_output,rotate)
 % EVAL_RNN_ALL_CONDITIONS Evaluates a trained recurrent neural network (RNN)
 % across training and testing trials, quantifying performance,
 % population dynamics, and generalisation to testing trials.
@@ -88,10 +88,13 @@ Noutputs=size(OutputTest,3);
 
 
 %% Evaluate training
-[~,trials_idx,R2,Output_RNN,states_train,Output_edit] = Simulating_trained_RNNs(Input,NetParams,Output,exec(1:size(idx_trial_train,1),:));
+Ncycles2 = idx_trial_train(:,1);
+[~,trials_idx,R2,Output_RNN,states_train,Output_edit] = Simulating_trained_RNNs(Input,NetParams,Output,exec(1:size(idx_trial_train,1),:),rotate,Ncycles2);
 
 %% Evaluate testing
-[~,trials_idx_test,R2_test,Output_RNNTest,states_test,Output_edittest] = Simulating_trained_RNNs(InputTest,NetParams,OutputTest,exec(size(idx_trial_train,1)+1:end,:));
+Ncycles2 = idx_trial_test(:,1);
+[~,trials_idx_test,R2_test,Output_RNNTest,states_test,Output_edittest] = Simulating_trained_RNNs(InputTest,NetParams,OutputTest,exec(size(idx_trial_train,1)+1:end,:),rotate,Ncycles2);
+
 
 
 trials_idx=[trials_idx;trials_idx_test+max(trials_idx)];

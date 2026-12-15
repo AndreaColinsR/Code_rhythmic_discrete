@@ -60,8 +60,9 @@ Nanimals=numel(animal);
 colour_dist=plasma(Ndists);
 Nplots = 4;
 ndims=6;
+line_style={'-','--'};
 
-column = 3; % column of the supanels to plot 
+column = 3; % column of the subpanels to plot 
 
 Mean_over_time=nan(1,Nanimals);
 Mean_dist_An=nan(6000,Ndists,Nanimals);
@@ -78,12 +79,15 @@ if plot_supp_figs.do_plot == 1
 else
     prep_fig = [];
     dpca_fig = [];
+    plot_supp_figs.LDS=[];
 end
+
+Var_dPCA=nan(Nanimals,1);
 
 for i_animal=1:Nanimals
 
-    load(['.\Output_files\scores_' animal{i_animal} '_'  region_name '.mat'],'FR','scores','idx_dir','idx_pos','idx_dist','exec','idx_Ncycle','explained')
-     
+    load(['.\Output_files\scores_' animal{i_animal} '_'  region_name '.mat'],'FR','scores','idx_dir','idx_pos','idx_dist','exec','idx_Ncycle','explained') 
+    
     %% PLot example trajectories
     if (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Cousteau') && strcmp(region_name,'SMA'))
         figure(figW)
@@ -116,12 +120,13 @@ for i_animal=1:Nanimals
     prepdata = get_preparation(FR,idx_dir, idx_pos, idx_dist,exec);
 
     %% Plot preparation (supp)
-    if plot_supp_figs.do_plot == 1
-        if (strcmp(animal{i_animal},'Cousteau') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'SMA')) 
-                figure(prep_fig)
-            plot_preparation_all_conditions(prepdata.scores,prepdata.ndir, prepdata.npos,prepdata.ndist,column)
+    if plot_supp_figs.do_plot == 1 && ~isempty(prep_fig)
+        figure(prep_fig)
+        %if (strcmp(animal{i_animal},'Cousteau') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'SMA')) 
+                
+           plot_preparation_all_conditions(prepdata.scores,prepdata.ndir, prepdata.npos,prepdata.ndist,column-1+i_animal)
             title(['VE = ', num2str(round(sum(prepdata.explained(1:3)))),'%'])
-        end
+        %end
     end
 
     %% Plot initial conditions in SMA
@@ -134,8 +139,8 @@ for i_animal=1:Nanimals
     end
 
     %% Plot Linear Dynamical Sytem (LDS) and angle results
-    if strcmp(region_name,'M1') && strcmp(animal{i_animal},'Cousteau')
-        plot_LDS =1;
+    if strcmp(region_name,'M1') && strcmp(animal{i_animal},'Cousteau') && plot_supp_figs.do_plot == 1
+        plot_LDS = 1;
     else
         plot_LDS = 0;
     end
@@ -144,23 +149,33 @@ for i_animal=1:Nanimals
 
     Init_cond_t_all(4*(i_animal-1)+1:4*i_animal,:) = Init_cond_t;
 
+     if strcmp(region_name,'SMA')
+        figure(figW)
+        subplot(Nplots,Nplots,12)
+        hold on
+        plot([0 1],[5-i_animal 5-i_animal],'Color',[0.5 0.5 0.5],'LineWidth',2)
+        for tmp=1:Ndists
+            plot(mean(Init_cond_t(:,tmp),'omitnan'),5-i_animal,'.','MarkerSize',24,'Color',colour_dist(tmp,:))
+        end
+     end
 
     %% dPCA
     do_plot = 0;
     if plot_supp_figs.do_plot == 1
-        if (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'SMA'))
+        %if (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'SMA'))
             do_plot = 1;
             figure(dpca_fig)
-        else
-            do_plot = 0;
-        end
+        %else
+            %do_plot = 0;
+        %end
     end
 
-    [~,Per_prep] = dPCA_across_conditions(prepdata.FR,prepdata.ndir,prepdata.npos,prepdata.ndist,do_plot,column);
+    [Var,Per_prep] = dPCA_across_conditions(prepdata.FR,prepdata.ndir,prepdata.npos,prepdata.ndist,do_plot,column-1+i_animal);
+    Var_dPCA(i_animal)=Var(end);
 
     if plot_supp_figs.do_plot == 1
         figure(dpca_fig)
-        subplot(5,3,column*5)
+        subplot(5,4,18+i_animal)
         hold on
         plot(1:4+(i_animal-1)*0.2,Per_prep,'.-b')
         xticks(1:4)
@@ -183,9 +198,9 @@ for i_animal=1:Nanimals
 
     subplot(Nplots,Nplots,15)
     hold on
-    plot(t,Dist_all(:,1),'Color',[0 0 0])
-    plot(t,Dist_all(:,2),'Color',[0.5 0.6 0.9])
-    plot(t,Dist_all(:,3),'Color',[0.5 0.5 0.5])
+    plot(t,Dist_all(:,1),line_style{i_animal},'Color',[0 0 0]) % cycle
+    plot(t,Dist_all(:,2),line_style{i_animal},'Color',[0.5 0.6 0.9]) % dir 
+    plot(t,Dist_all(:,3),line_style{i_animal},'Color',[0.5 0.5 0.5]) % pos
 
 
     save(['.\Output_files\scores_' animal{i_animal} '_'  region_name '.mat'],'Per_prep','Angle_disc_rhythm','Init_cond_t','MinDist','Mean_over_time','Dist_all','-append')
@@ -196,7 +211,7 @@ if strcmp(region_name,'M1')
     subplot(Nplots,Nplots,11)
     hold on
 
-    t2=-prept:size(Mean_dist_An)-prept-1;
+    t2=-prept:size(Mean_dist_An,1)-prept-1;
     plot([t2(1) t2(end)],[mean(Mean_over_time) mean(Mean_over_time)],'Color',[0.5 0.5 0.5])
 
     for i_dist=1:numel(dists)
@@ -204,14 +219,14 @@ if strcmp(region_name,'M1')
     end
 
 else
-    subplot(Nplots,Nplots,12)
-    hold on
-    plot([0 1],[3 3],'Color',[0.5 0.5 0.5],'LineWidth',2)
-    x= mean(Init_cond_t,'omitnan');
-    for i=1:5
-        plot(x(i),3,'.','MarkerSize',24,'Color',colour_dist(i,:))
-    end
-    %errorbar(mean(Init_cond_t_all,'omitnan'),[0.5 1 2 4 7],std(Init_cond_t_all,'omitnan'),'.-k','horizontal')
+    % subplot(Nplots,Nplots,12)
+    % hold on
+    % plot([0 1],[3 3],'Color',[0.5 0.5 0.5],'LineWidth',2)
+    % x= mean(Init_cond_t,'omitnan');
+    % for i=1:5
+    %     plot(x(i),3,'.','MarkerSize',24,'Color',colour_dist(i,:))
+    % end
+    % %errorbar(mean(Init_cond_t_all,'omitnan'),[0.5 1 2 4 7],std(Init_cond_t_all,'omitnan'),'.-k','horizontal')
 
 end
 
@@ -221,4 +236,7 @@ if strcmp(region_name,'M1') && plot_supp_figs.do_plot == 1
     subplot(2,3,column)
     Main_LDS_Cortical('Cousteau',timesmov,1)
 
+end
+
+disp(['Variance explained by 15 top dPCs in ' region_name ' = ' num2str(round(mean(Var_dPCA))) ' %'])
 end

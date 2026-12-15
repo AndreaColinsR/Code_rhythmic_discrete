@@ -166,7 +166,7 @@ for icond=1:Nconditions
         dscore(:,Nconditions+1)=0;
     end
 
-    subplot(Nconditions+1,3,3*(icond-1)+column_plot)
+    subplot(Nconditions+1,4,4*(icond-1)+column_plot)
     hold on
     box off
     xlabel('Time [ms]')
@@ -204,7 +204,7 @@ for i_pos=1:Npos
                     colour_traj=colour_dir(i_dir,:)./sqrt(i_pos);
                 end
 
-                 subplot(Nconditions+1,3,3*(icond-1)+column_plot)
+                 subplot(Nconditions+1,4,4*(icond-1)+column_plot)
                 plot(t,dscore(idx,PCcond(icond,1)),'Color',colour_traj,'LineWidth',2)
 
             end
