@@ -135,7 +135,9 @@ plot(ncycle,woRotation,'Color',[0.5 0.5 0.5])
 legend('Rotated','Original')
 box off
 hypotheses={'different'};
-testing_Cortical_Data_as_RNN(region_name,figure_rotate,plot_supp_figs2)
+% uncomment the following line for direct comparison of model with neural
+% data
+%testing_Cortical_Data_as_RNN(region_name,figure_rotate,plot_supp_figs2)
 compare_network_families(region_name,output_region,hypotheses,figure_rotate,plot_supp_figs2,rotate_different_control)
 
 

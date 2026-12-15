@@ -106,8 +106,7 @@ end
 
 
 figure(figW)
-
-
+if ~rotate
 subplot(4,4,4)
 hold on
 plot(0, mean(results.rEMG),'.-','Color',[0 1 1])
@@ -163,6 +162,7 @@ difference_mean_same = abs(mean(mean(results.Dist_all(:,1))-Dist_prep_onset(:,1)
 difference_mean_different = abs(mean(mean(results.Dist_all(:,1))-Dist_prep_onset(:,2),'omitnan'));
 disp(['Difference in mean distance between trajectories of rhythmic and discrete (' region_name ', same) = ' num2str(difference_mean_same)])
 disp(['Difference in mean distance trajectories of rhythmic and discrete (' region_name ', different) = ' num2str(difference_mean_different)])
+end
 
 %% supplementary figures
 if plot_supp && strcmp(region_name,'M1')

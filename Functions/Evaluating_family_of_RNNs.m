@@ -83,7 +83,7 @@ end
 Angle_rotRNN=Angle_rot(:);
 
 figure(figW)
-
+if ~rotate
 %% CCA Output RNN vs Output cortical region (e.g EMG vs output of RNN corresponding to M1)
 subplot(4,4,4)
 hold on
@@ -91,10 +91,6 @@ plot_fancy_errorbars(ifamily-0.2,corr_CC(:,3),colour_animal(1,:)) % train
 plot_fancy_errorbars(ifamily+0.2,corr_CC(:,4),colour_animal(1,:))% test
 
 
-%% successful nets
-% subplot(5,4,8)
-% hold on
-% plot(ifamily,sum(SuccesfulNets),'.','Color',colour_animal(1,:))
 
 %% CCA RNN Internal dynamics vs cortical region dynamics (e.g M1 vs RNN corresponding to M1)
 subplot(4,4,8)
@@ -107,12 +103,11 @@ Nbetter_CCA_shuffle = bootstrap(corr_CC(:,1),corr_CC(:,2));
 
 text(0.8,1-ifamily*0.1,num2str(pval_shuffle,'%.2e'),'Units','normalized')
 text(0.8-ifamily*0.1,1-ifamily*0.2,['B test shuffle' num2str(Nbetter_CCA_shuffle,'%.2e')],'Units','normalized')
-%plot_fancy_errorbars(ifamily+0.5,R2(:,2),colour_animal(1,:))
 
-%corr_CC=corr_CC(:,1:end-3);
 
 disp(['Variance explained by 15 top dPCs in ' region_name ' = ' num2str(round(mean(Var_dPCA,'omitnan'))) ' %'])
 
+end
 
 %% distaces between trajectories (prep)
 Dist_prep_onset=squeeze(Dist_all_prep(end,1,:));
@@ -162,11 +157,8 @@ if strcmp(region_name,'SMA')
     for i=1:5
         plot(x(i),3-ifamily,'.','MarkerSize',24,'Color',colour_dist(i,:))
     end
-    %errorbar(mean(Init_cond_t,'omitnan'),[0.5 1 2 4 7],std(Init_cond_t,'omitnan'),'.-','horizontal','Color',colour_animal(1,:))
     
     xlim([0 1])
-    %yticks([0.5 1 2 4 7])
-    %ylabel('Number of cycles')
     xlabel('Position trajectory at mov onset')
     xlim([-0.1 1])
 
