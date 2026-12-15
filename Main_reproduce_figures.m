@@ -120,6 +120,8 @@ if plot_supp_figs.do_plot == 1
     plot_supp_figs2.LDS = [];
     plot_supp_figs2.Prep_SMA = [];
     plot_supp_figs2.dPCA_SMA = figure;
+else
+    plot_supp_figs2.do_plot = 0;
 end
 
 %% adding angles of rotation plot by hand.
