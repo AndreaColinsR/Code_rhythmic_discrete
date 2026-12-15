@@ -1,6 +1,14 @@
 function Main_reproduce_figures
-%% Main_reproduce_figures reproduces the first figure of the manuscript
+%% Main_reproduce_figures reproduces the figures of the manuscript
 % for this, download a copy of the data from the Mendeley repository.
+%
+% To create the supplementary videos please uncomment the lines in the
+% sections Video 1 and Video 2
+%
+% By default the following code produces the main figures and supplementary
+% figures. To produce the main figures only, please set the variable
+% plot_supp_figs.do_plot = 0
+% 
 %
 % This code will create a new folder named "Output_files" to save
 % intermediate results
@@ -9,21 +17,20 @@ function Main_reproduce_figures
 % 04/09/2025
 % Andrea Colins Rodriguez
 %
-% 17/08/2025
+% 17/08/2026
 % Scripts were updated to reproduce new supplementary figures
+%
+% 15/12/2026
+% Scripts were updated to add model whose inputs are rotated
+
+
 
 tic
-%% Office
-jPCA_path='C:\Users\andre\OneDrive - Universidad Adolfo Ibanez\Office computer\codes_from_papers\jPCA_ForDistribution\';
+%% Toolboxes
+jPCA_path='C:\Users\andre\OneDrive - Universidad Adolfo Ibanez\Office computer\codes_from_papers\jPCA_ForDistribution';
 dPCA_path='C:\Users\andre\OneDrive - Universidad Adolfo Ibanez\Office computer\codes_from_papers\kobak2016';
 dataset_path = 'C:\Users\andre\OneDrive - Universidad Adolfo Ibanez\Office computer\Dynamical_systems_Cortex\Data_Russo';
 
-%% home
-% tic
-%  jPCA_path='C:\Users\Acer\OneDrive - Universidad Adolfo Ibanez\Office computer\codes_from_papers\jPCA_ForDistribution\';
-%  dPCA_path='C:\Users\Acer\OneDrive - Universidad Adolfo Ibanez\Office computer\codes_from_papers\kobak2016';
-% %
-% dataset_path = 'C:\Users\Acer\OneDrive - Universidad Adolfo Ibanez\Office computer\Dynamical_systems_Cortex\Data_Russo';
 addpath('.\Functions')
 
 %% add necessary toolboxes - not necessary for code review
@@ -35,7 +42,7 @@ plot_supp_figs.do_plot = 1; % 1 = Yes, 0 = No.
 
 %% 0. Define PCA trajectories and save results in Output_files folder
 mkdir Output_files
-%create_all_output_files(dataset_path)
+create_all_output_files(dataset_path)
 
     
 if plot_supp_figs.do_plot == 1
@@ -51,14 +58,18 @@ if plot_supp_figs.do_plot == 1
 end
 %% Figure 1
 animal = 'Drake';
-%Plot_kinematics(animal,dataset_path)
-%test_raster_different_N_cycles(animal)
+Plot_kinematics(animal,dataset_path)
+test_raster_different_N_cycles(animal)
 
 
 
 %% Train neural networks here
-% Create inputs and outputs for the RNNs
+% Uncomment the following line to create inputs of the different models
 % Create_Inputs_RNN
+
+% Training of RNNs is performed in Python. Please see Jupyter Notebooks.
+% The rest of the code assumes that networks are already trained
+
 
 %% Figure 2
 region_name='M1';
@@ -69,13 +80,14 @@ figM1=figure;
 testing_Cortical_Data_as_RNN(region_name,figM1,plot_supp_figs)
 compare_network_families(region_name,output_region,hypotheses,figM1,plot_supp_figs)
 
-
-%% Video:
-RNN_name_same = 'Scores_Trained_EMG_same_Drake_14';
-RNN_name_diff = 'Scores_Trained_EMG_different_Drake_12';
-i_dir = 2;
-i_pos = 1;
-%play_video_rhythmic_discrete(region_name,animal,RNN_name_same,RNN_name_diff,i_dir,i_pos)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Video 1
+% RNN_name_same = 'Scores_Trained_EMG_same_Drake_14';
+% RNN_name_diff = 'Scores_Trained_EMG_different_Drake_12';
+% i_dir = 2;
+% i_pos = 1;
+% play_video_rhythmic_discrete(region_name,animal,RNN_name_same,RNN_name_diff,i_dir,i_pos)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% Figure 3
 region_name='SMA';
@@ -86,8 +98,17 @@ figSMA=figure;
 testing_Cortical_Data_as_RNN(region_name,figSMA,plot_supp_figs)
 compare_network_families(region_name,output_region,hypotheses,figSMA,plot_supp_figs)
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Video 2
+% animal = 'Cousteau';
+% RNN_name_same = 'Scores_Trained_M1_same_Cousteau_1';
+% RNN_name_diff = 'Scores_Trained_M1_different_Cousteau_10';
+% i_dir = 2;
+% i_pos = 1;
+% play_video_rhythmic_discrete(region_name,animal,RNN_name_same,RNN_name_diff,i_dir,i_pos)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%%%%% Figure 4 %%%%%%%%
+%% Figure 4 
 rotate_different_control=true;
 figure_rotate=figure;
 
@@ -118,15 +139,7 @@ testing_Cortical_Data_as_RNN(region_name,figure_rotate,plot_supp_figs2)
 compare_network_families(region_name,output_region,hypotheses,figure_rotate,plot_supp_figs2,rotate_different_control)
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
-
-%% Video:
-animal = 'Cousteau';
-RNN_name_same = 'Scores_Trained_M1_same_Cousteau_1';
-RNN_name_diff = 'Scores_Trained_M1_different_Cousteau_10';
-i_dir = 2;
-i_pos = 1;
-%play_video_rhythmic_discrete(region_name,animal,RNN_name_same,RNN_name_diff,i_dir,i_pos)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 %% Supplementary figure different inputs
@@ -134,8 +147,10 @@ if plot_supp_figs.do_plot == 1
 
     figure(plot_supp_figs.TC)
     Supplementary_temporal_context
+
     %%%%%%%%%%%%%%%%%%%%%%%%% Supp figure 3
     Angle_mov_type_unbiasedRNN
+
     %%%%%%%%%%%%%%%%%%%%%%%%% Supp figure 6
     Supplementary_variants_models_M1_different_controls
 
@@ -146,7 +161,7 @@ if plot_supp_figs.do_plot == 1
     hypotheses={'EMG_same','EMG_different'};
     figSMA2=figure;
     compare_network_families(region_name,output_region,hypotheses,figSMA2,plot_supp_figs2)
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    
 
     %%%%%%%%%%%%%%%%%%%%%%%%% Supp figure 10
     %Supplementary_variants_models_SMA_same_controls

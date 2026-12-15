@@ -44,9 +44,9 @@ The code creates a file for each animal and cortical area recorded and stores th
 
 This script generates:
 
-- 3 figures corresponding to the main figures of the text.
+- 4 figures corresponding to the main figures of the text.
 
-- 7 supplementary figures that were used to compute complementary statistics.
+- 11 supplementary figures that were used to compute complementary statistics.
   
 - 2 supplementary videos
 

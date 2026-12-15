@@ -90,6 +90,7 @@ for i_animal=1:Nanimals
     
     %% PLot example trajectories
     if (strcmp(animal{i_animal},'Drake') && strcmp(region_name,'M1')) || (strcmp(animal{i_animal},'Cousteau') && strcmp(region_name,'SMA'))
+        
         figure(figW)
         i_dir = 2;
         i_pos = 1;
@@ -219,15 +220,7 @@ if strcmp(region_name,'M1')
     end
 
 else
-    % subplot(Nplots,Nplots,12)
-    % hold on
-    % plot([0 1],[3 3],'Color',[0.5 0.5 0.5],'LineWidth',2)
-    % x= mean(Init_cond_t,'omitnan');
-    % for i=1:5
-    %     plot(x(i),3,'.','MarkerSize',24,'Color',colour_dist(i,:))
-    % end
-    % %errorbar(mean(Init_cond_t_all,'omitnan'),[0.5 1 2 4 7],std(Init_cond_t_all,'omitnan'),'.-k','horizontal')
-
+ 
 end
 
 %% LDS (Supp M1)
